@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0-preview.2.0.0] — 2026-12-21
+
 ### Changed
 
 - **Breaking:** updated dependencies to `Pure.Primitives` 4.1.0,
