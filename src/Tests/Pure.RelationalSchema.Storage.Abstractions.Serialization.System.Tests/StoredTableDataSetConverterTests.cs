@@ -587,4 +587,51 @@ public sealed record StoredTableDataSetConverterTests
             exception.Message
         );
     }
+
+    [Fact]
+    public void ThrowExceptionOnEquals()
+    {
+        IStoredTableDataSet dataset = Deserialized();
+
+        _ = Assert.Throws<NotSupportedException>(() => dataset.Equals(Deserialized()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnEqualsWithItself()
+    {
+        IStoredTableDataSet dataset = Deserialized();
+
+        _ = Assert.Throws<NotSupportedException>(() => dataset.Equals(dataset));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnEqualsWithAnotherType()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            Deserialized().Equals(new object())
+        );
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        _ = Assert.Throws<NotSupportedException>(() => Deserialized().GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        _ = Assert.Throws<NotSupportedException>(() => Deserialized().ToString());
+    }
+
+    private IStoredTableDataSet Deserialized()
+    {
+        return JsonSerializer.Deserialize<IStoredTableDataSet>(
+            JsonSerializer.Serialize<IStoredTableDataSet>(
+                SampleData.TableDataSet(),
+                _options
+            ),
+            _options
+        )!;
+    }
 }

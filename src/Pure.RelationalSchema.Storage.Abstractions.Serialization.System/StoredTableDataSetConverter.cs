@@ -30,6 +30,21 @@ internal sealed record StoredTableDataSetFromJsonModel : IStoredTableDataSet
     [JsonIgnore]
     public IQueryProvider Provider => Rows.Provider;
 
+    public bool Equals(StoredTableDataSetFromJsonModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
+
     public async IAsyncEnumerator<IRow> GetAsyncEnumerator(
         CancellationToken cancellationToken = default
     )
