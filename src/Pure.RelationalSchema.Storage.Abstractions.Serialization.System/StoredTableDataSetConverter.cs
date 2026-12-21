@@ -30,6 +30,21 @@ internal sealed record StoredTableDataSetFromJsonModel : IStoredTableDataSet
     [JsonIgnore]
     public IQueryProvider Provider => Rows.Provider;
 
+    public bool Equals(StoredTableDataSetFromJsonModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
+
     public async IAsyncEnumerator<IRow> GetAsyncEnumerator(
         CancellationToken cancellationToken = default
     )
@@ -70,15 +85,29 @@ internal sealed record StoredTableDataSetJsonModel
 
 public sealed class StoredTableDataSetConverter : JsonConverter<IStoredTableDataSet>
 {
+    public override bool CanConvert(Type typeToConvert)
+    {
+        return typeof(IStoredTableDataSet).IsAssignableFrom(typeToConvert);
+    }
+
     public override IStoredTableDataSet Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
         JsonSerializerOptions options
     )
     {
-        return new StoredTableDataSetFromJsonModel(
-            JsonSerializer.Deserialize<StoredTableDataSetJsonModel>(ref reader, options)!
-        );
+        if (!typeToConvert.IsAssignableFrom(typeof(StoredTableDataSetFromJsonModel)))
+        {
+            throw new NotSupportedException(
+                $"Cannot read {typeToConvert}, the converter creates "
+                    + $"its own {nameof(IStoredTableDataSet)}."
+            );
+        }
+
+        StoredTableDataSetJsonModel model =
+            JsonSerializer.Deserialize<StoredTableDataSetJsonModel>(ref reader, options)!;
+
+        return new StoredTableDataSetFromJsonModel(model);
     }
 
     public override void Write(

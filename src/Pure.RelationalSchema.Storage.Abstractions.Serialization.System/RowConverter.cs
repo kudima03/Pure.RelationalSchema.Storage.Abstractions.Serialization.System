@@ -25,12 +25,24 @@ internal sealed record ColumnAndCellJsonModel
 
 public sealed class RowConverter : JsonConverter<IRow>
 {
+    public override bool CanConvert(Type typeToConvert)
+    {
+        return typeof(IRow).IsAssignableFrom(typeToConvert);
+    }
+
     public override IRow Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
         JsonSerializerOptions options
     )
     {
+        if (!typeToConvert.IsAssignableFrom(typeof(Row)))
+        {
+            throw new NotSupportedException(
+                $"Cannot read {typeToConvert}, the converter creates {typeof(Row)}."
+            );
+        }
+
         IEnumerable<ColumnAndCellJsonModel> models = JsonSerializer.Deserialize<
             IEnumerable<ColumnAndCellJsonModel>
         >(ref reader, options)!;

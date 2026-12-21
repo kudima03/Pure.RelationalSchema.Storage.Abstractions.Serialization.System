@@ -532,4 +532,106 @@ public sealed record StoredTableDataSetConverterTests
             )
         );
     }
+
+    [Fact]
+    public void ConvertsInterface()
+    {
+        Assert.True(
+            new StoredTableDataSetConverter().CanConvert(typeof(IStoredTableDataSet))
+        );
+    }
+
+    [Fact]
+    public void ConvertsImplementation()
+    {
+        Assert.True(
+            new StoredTableDataSetConverter().CanConvert(typeof(FakeStoredTableDataset))
+        );
+    }
+
+    [Fact]
+    public void DoesNotConvertRows()
+    {
+        Assert.False(
+            new StoredTableDataSetConverter().CanConvert(typeof(IQueryable<IRow>))
+        );
+    }
+
+    [Fact]
+    public void WriteReadImplementationAsRuntimeType()
+    {
+        JsonSerializerOptions options = SampleData.Options(new JsonSerializerOptions());
+
+        IStoredTableDataSet deserialized =
+            JsonSerializer.Deserialize<IStoredTableDataSet>(
+                JsonSerializer.Serialize(SampleData.TableDataSet(), options),
+                options
+            )!;
+
+        Assert.Equal(
+            JsonSerializer.Serialize(deserialized, options),
+            JsonSerializer.Serialize(deserialized, deserialized.GetType(), options)
+        );
+    }
+
+    [Fact]
+    public void ThrowsOnReadAsOtherImplementation()
+    {
+        NotSupportedException exception = Assert.Throws<NotSupportedException>(() =>
+            JsonSerializer.Deserialize<FakeStoredTableDataset>("{}", _options)
+        );
+
+        Assert.StartsWith(
+            $"Cannot read {typeof(FakeStoredTableDataset)}, the converter creates "
+                + $"its own {nameof(IStoredTableDataSet)}.",
+            exception.Message
+        );
+    }
+
+    [Fact]
+    public void ThrowExceptionOnEquals()
+    {
+        IStoredTableDataSet dataset = Deserialized();
+
+        _ = Assert.Throws<NotSupportedException>(() => dataset.Equals(Deserialized()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnEqualsWithItself()
+    {
+        IStoredTableDataSet dataset = Deserialized();
+
+        _ = Assert.Throws<NotSupportedException>(() => dataset.Equals(dataset));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnEqualsWithAnotherType()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            Deserialized().Equals(new object())
+        );
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        _ = Assert.Throws<NotSupportedException>(() => Deserialized().GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        _ = Assert.Throws<NotSupportedException>(() => Deserialized().ToString());
+    }
+
+    private IStoredTableDataSet Deserialized()
+    {
+        return JsonSerializer.Deserialize<IStoredTableDataSet>(
+            JsonSerializer.Serialize<IStoredTableDataSet>(
+                SampleData.TableDataSet(),
+                _options
+            ),
+            _options
+        )!;
+    }
 }

@@ -569,4 +569,65 @@ public sealed record StoredSchemaDataSetConverterTests
             )
         );
     }
+
+    [Fact]
+    public void ConvertsInterface()
+    {
+        Assert.True(
+            new StoredSchemaDataSetConverter().CanConvert(typeof(IStoredSchemaDataSet))
+        );
+    }
+
+    [Fact]
+    public void ConvertsImplementation()
+    {
+        Assert.True(
+            new StoredSchemaDataSetConverter().CanConvert(typeof(StoredSchemaDataset))
+        );
+    }
+
+    [Fact]
+    public void DoesNotConvertObject()
+    {
+        Assert.False(new StoredSchemaDataSetConverter().CanConvert(typeof(object)));
+    }
+
+    [Fact]
+    public void DoesNotConvertOtherImplementation()
+    {
+        Assert.False(new StoredSchemaDataSetConverter().CanConvert(typeof(Row)));
+    }
+
+    [Fact]
+    public void ReadAsImplementation()
+    {
+        IStoredSchemaDataSet dataset = SampleData.SchemaDataSet();
+
+        Assert.True(
+            new StoredSchemaDataSetHash(dataset).SequenceEqual(
+                new StoredSchemaDataSetHash(
+                    JsonSerializer.Deserialize<StoredSchemaDataset>(
+                        JsonSerializer.Serialize(dataset, _options),
+                        _options
+                    )!
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public void ThrowsOnReadAsOtherImplementation()
+    {
+        NotSupportedException exception = Assert.Throws<NotSupportedException>(() =>
+            JsonSerializer.Deserialize<IOtherStoredSchemaDataSet>("{}", _options)
+        );
+
+        Assert.StartsWith(
+            $"Cannot read {typeof(IOtherStoredSchemaDataSet)}, the converter creates "
+                + $"{typeof(StoredSchemaDataset)}.",
+            exception.Message
+        );
+    }
+
+    private interface IOtherStoredSchemaDataSet : IStoredSchemaDataSet;
 }

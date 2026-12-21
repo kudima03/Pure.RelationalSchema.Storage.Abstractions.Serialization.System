@@ -1,0 +1,90 @@
+{
+  "TableSchema": {
+    "Name": "users",
+    "Columns": [
+      {
+        "Name": "id",
+        "Type": "int"
+      },
+      {
+        "Name": "name",
+        "Type": "string"
+      },
+      {
+        "Name": "note",
+        "Type": "string"
+      }
+    ],
+    "Indexes": [
+      {
+        "IsUnique": true,
+        "Columns": [
+          {
+            "Name": "id",
+            "Type": "int"
+          }
+        ]
+      }
+    ]
+  },
+  "Rows": [
+    [
+      {
+        "Column": {
+          "Name": "id",
+          "Type": "int"
+        },
+        "Cell": {
+          "Value": "1"
+        }
+      },
+      {
+        "Column": {
+          "Name": "name",
+          "Type": "string"
+        },
+        "Cell": {
+          "Value": "\u003CAnn \u0026 \u0022Bob\u0022\u003E"
+        }
+      },
+      {
+        "Column": {
+          "Name": "note",
+          "Type": "string"
+        },
+        "Cell": {
+          "Value": "Zo\u00EB \u65E5\u672C"
+        }
+      }
+    ],
+    [
+      {
+        "Column": {
+          "Name": "id",
+          "Type": "int"
+        },
+        "Cell": {
+          "Value": "2"
+        }
+      },
+      {
+        "Column": {
+          "Name": "name",
+          "Type": "string"
+        },
+        "Cell": {
+          "Value": "Eve"
+        }
+      },
+      {
+        "Column": {
+          "Name": "note",
+          "Type": "string"
+        },
+        "Cell": {
+          "Value": ""
+        }
+      }
+    ]
+  ]
+}

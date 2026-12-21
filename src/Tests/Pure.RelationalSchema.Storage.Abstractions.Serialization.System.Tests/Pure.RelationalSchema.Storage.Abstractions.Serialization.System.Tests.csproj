@@ -8,23 +8,29 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="Pure.Collections.Generic" Version="0.1.0-preview.3.1.0" />
+    <PackageReference Include="Pure.Collections.Generic" Version="0.1.0-preview.4.0.0" />
     <PackageReference
       Include="Pure.Primitives.Abstractions.Serialization.System"
-      Version="0.1.0-preview.0.3.0"
+      Version="0.1.0-preview.1.0.0"
     />
-    <PackageReference Include="Pure.Primitives.Random" Version="0.10.0" />
-    <PackageReference Include="Pure.RelationalSchema" Version="2.2.0" />
+    <PackageReference Include="Pure.Primitives.Random" Version="1.0.0" />
+    <PackageReference Include="Pure.RelationalSchema" Version="3.0.0" />
     <PackageReference
       Include="Pure.RelationalSchema.Abstractions.Serialization.System"
-      Version="0.1.0-preview.1.2.0"
+      Version="0.1.0-preview.2.0.0"
     />
     <PackageReference
       Include="Pure.RelationalSchema.Storage.HashCodes"
-      Version="0.1.0-preview.2.3.0"
+      Version="0.1.0-preview.3.0.0"
     />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Golden/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Pure.RelationalSchema.Storage.Abstractions.Serialization.System\Pure.RelationalSchema.Storage.Abstractions.Serialization.System.csproj" />

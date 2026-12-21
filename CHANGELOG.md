@@ -6,6 +6,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** updated dependencies to `Pure.Primitives` 4.1.0,
+  `Pure.RelationalSchema.Storage` 0.1.0-preview.9.0.0,
+  `Pure.RelationalSchema.Storage.HashCodes` 0.1.0-preview.3.0.0 and
+  `Pure.Collections.Generic` 0.1.0-preview.4.0.0. Their records throw
+  `NotSupportedException` from `Equals`, `GetHashCode` and `ToString`, and their
+  hash values changed. Use them with `Pure.Primitives.Abstractions.Serialization.System`
+  0.1.0-preview.1.0.0 and `Pure.RelationalSchema.Abstractions.Serialization.System`
+  0.1.0-preview.2.0.0 or later.
+- **Breaking:** the `IStoredTableDataSet` read by `StoredTableDataSetConverter`
+  now throws `NotSupportedException` from `Equals`, like it already did from
+  `GetHashCode` and `ToString`. Before, it returned `true` when compared with itself.
+  Compare data sets by `StoredTableDataSetHash` instead.
+- The four converters now also convert every type that implements their
+  interface. Reading as `Cell`, `Row` or `StoredSchemaDataset` now works; reading
+  as another implementation throws `NotSupportedException`. The JSON written for
+  the interface types is unchanged.
+
+### Fixed
+
+- Serializing a `Row`, a `StoredSchemaDataset` or any other implementation as its
+  runtime type no longer throws `NotSupportedException` ("The type 'ITable' is not
+  a supported dictionary key type"). This is what ASP.NET Core does with an
+  endpoint's result, so endpoints returning these types failed with HTTP 500.
+  An `IStoredTableDataSet` written as its runtime type is no longer written as a
+  bare array of rows or rejected by synchronous serialization (#79).
+
+---
+
 ## [0.1.0-preview.1.2.0] — 2026-11-11
 
 ### Added

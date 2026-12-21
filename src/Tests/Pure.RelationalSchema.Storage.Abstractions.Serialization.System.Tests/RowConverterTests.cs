@@ -7,6 +7,7 @@ using Pure.RelationalSchema.Abstractions.Column;
 using Pure.RelationalSchema.Abstractions.Serialization.System;
 using Pure.RelationalSchema.ColumnType;
 using Pure.RelationalSchema.HashCodes;
+using Pure.RelationalSchema.Storage.Abstractions.Serialization.System.Tests.Fakes;
 using Pure.RelationalSchema.Storage.HashCodes;
 using Char = Pure.Primitives.Char.Char;
 
@@ -236,4 +237,89 @@ public sealed record RowConverterTests
             )
         );
     }
+
+    [Fact]
+    public void ConvertsInterface()
+    {
+        Assert.True(new RowConverter().CanConvert(typeof(IRow)));
+    }
+
+    [Fact]
+    public void ConvertsImplementation()
+    {
+        Assert.True(new RowConverter().CanConvert(typeof(Row)));
+    }
+
+    [Fact]
+    public void DoesNotConvertObject()
+    {
+        Assert.False(new RowConverter().CanConvert(typeof(object)));
+    }
+
+    [Fact]
+    public void DoesNotConvertOtherImplementation()
+    {
+        Assert.False(new RowConverter().CanConvert(typeof(Cell)));
+    }
+
+    [Fact]
+    public void WriteImplementationInCollection()
+    {
+        JsonSerializerOptions options = SampleData.Options(new JsonSerializerOptions());
+
+        Assert.Equal(
+            JsonSerializer.Serialize<IEnumerable<IRow>>([SampleData.Row()], options),
+            JsonSerializer.Serialize(new Row[] { SampleData.Row() }, options)
+        );
+    }
+
+    [Fact]
+    public void WriteImplementationInProperty()
+    {
+        JsonSerializerOptions options = SampleData.Options(new JsonSerializerOptions());
+
+        Assert.Equal(
+            JsonSerializer.Serialize(new InterfaceProperty(SampleData.Row()), options),
+            JsonSerializer.Serialize(
+                new ImplementationProperty(SampleData.Row()),
+                options
+            )
+        );
+    }
+
+    [Fact]
+    public void ReadAsImplementation()
+    {
+        IRow row = SampleData.Row();
+
+        Assert.True(
+            new RowHash(row).SequenceEqual(
+                new RowHash(
+                    JsonSerializer.Deserialize<Row>(
+                        JsonSerializer.Serialize(row, _options),
+                        _options
+                    )!
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public void ThrowsOnReadAsOtherImplementation()
+    {
+        NotSupportedException exception = Assert.Throws<NotSupportedException>(() =>
+            JsonSerializer.Deserialize<IOtherRow>("[]", _options)
+        );
+
+        Assert.StartsWith(
+            $"Cannot read {typeof(IOtherRow)}, the converter creates {typeof(Row)}.",
+            exception.Message
+        );
+    }
+
+    private interface IOtherRow : IRow;
+
+    private sealed record InterfaceProperty(IRow Row);
+
+    private sealed record ImplementationProperty(Row Row);
 }
