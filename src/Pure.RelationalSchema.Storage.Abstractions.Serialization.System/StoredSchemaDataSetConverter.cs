@@ -29,12 +29,25 @@ internal sealed record StoredSchemaDatasetJsonModel
 
 public sealed class StoredSchemaDataSetConverter : JsonConverter<IStoredSchemaDataSet>
 {
+    public override bool CanConvert(Type typeToConvert)
+    {
+        return typeof(IStoredSchemaDataSet).IsAssignableFrom(typeToConvert);
+    }
+
     public override IStoredSchemaDataSet Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
         JsonSerializerOptions options
     )
     {
+        if (!typeToConvert.IsAssignableFrom(typeof(StoredSchemaDataset)))
+        {
+            throw new NotSupportedException(
+                $"Cannot read {typeToConvert}, the converter creates "
+                    + $"{typeof(StoredSchemaDataset)}."
+            );
+        }
+
         StoredSchemaDatasetJsonModel jsonModel =
             JsonSerializer.Deserialize<StoredSchemaDatasetJsonModel>(
                 ref reader,

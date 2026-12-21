@@ -27,6 +27,12 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Golden/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\Pure.RelationalSchema.Storage.Abstractions.Serialization.System\Pure.RelationalSchema.Storage.Abstractions.Serialization.System.csproj" />
   </ItemGroup>
   <ItemGroup>
